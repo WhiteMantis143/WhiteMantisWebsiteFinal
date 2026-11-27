@@ -8,6 +8,7 @@ import one from "./1.png"; // Fallback image
 import axiosClient from "@/lib/axios";
 import { setAuthToken } from "@/lib/authToken";
 import CartHighlights from "@/app/_components/CartHighlights/CartHighlights";
+import { trackPurchase } from "@/lib/analytics";
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -90,6 +91,14 @@ function SuccessContent() {
 
     fetchData();
   }, [id, type, token, isAllowed, sessionStatus, session]);
+
+  // GA4 ecommerce: fire `purchase` once the confirmed order has loaded.
+  useEffect(() => {
+    if (!data) return;
+    const loadedOrder =
+      type === "subscription" ? data.subscription || data : data.order || data;
+    trackPurchase(loadedOrder, { type });
+  }, [data, type]);
 
   if (!isAllowed) return null;
 
